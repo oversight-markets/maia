@@ -25,6 +25,49 @@ android {
         keyPassword = System.getenv("KEY_PASSWORD")
       }
     }
+
+    val solanaKeystorePath =
+      System.getenv("SOLANA_KEYSTORE_PATH") ?: "${rootDir}/maia-solana-dapp-store.jks"
+    val solanaKeyFile = file(solanaKeystorePath)
+    if (solanaKeyFile.exists()) {
+      create("solanaRelease") {
+        storeFile = solanaKeyFile
+        storePassword = System.getenv("SOLANA_STORE_PASSWORD")
+        keyAlias = System.getenv("SOLANA_KEY_ALIAS") ?: "maia-solana"
+        keyPassword = System.getenv("SOLANA_KEY_PASSWORD")
+      }
+    }
+  }
+
+  val isSolanaBuild = gradle.startParameter.taskNames.any {
+    it.contains("Solana", ignoreCase = true)
+  }
+
+  androidResources {
+    // Keep ML model weights uncompressed for fast packaging and zero-copy mmap loading.
+    noCompress += listOf("task", "tflite")
+  }
+
+  flavorDimensions += "distribution"
+  productFlavors {
+    create("playStore") {
+      dimension = "distribution"
+      // Uses :model_pack via Google Play Asset Delivery (.aab)
+    }
+    create("solana") {
+      dimension = "distribution"
+      // Standalone APK for Solana Seeker / Saga (arm64-v8a only)
+      ndk {
+        abiFilters += listOf("arm64-v8a")
+      }
+    }
+  }
+
+  sourceSets {
+    getByName("solana") {
+      // Bundle Gemma + Universal Sentence Encoder directly inside the standalone APK
+      assets.directories.add("${rootDir}/model_pack/src/main/assets")
+    }
   }
 
   buildTypes {
@@ -33,7 +76,11 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+      signingConfig = if (isSolanaBuild) {
+        signingConfigs.findByName("solanaRelease") ?: signingConfigs.getByName("debug")
+      } else {
+        signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+      }
     }
     debug { signingConfig = signingConfigs.getByName("debug") }
   }
@@ -41,7 +88,9 @@ android {
   buildFeatures {
     buildConfig = true
   }
-  assetPacks += listOf(":model_pack")
+  if (!isSolanaBuild) {
+    assetPacks += listOf(":model_pack")
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
