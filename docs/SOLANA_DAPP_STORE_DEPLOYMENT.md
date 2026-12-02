@@ -98,8 +98,8 @@ Solana dApp Store **strictly prohibits reusing your Google Play signing or uploa
 
 | Asset / Field | Solana dApp Store Requirement | Maia Status / Action |
 | :--- | :--- | :--- |
-| **App Icon** | `512 × 512 px` PNG, **solid background (no transparency)** | Ready — verify `docs/images/play-store-icon-512.png` has no alpha channel |
-| **Promotional Banner** | **`1200 × 600 px`** PNG/JPG | **Action needed** — Google Play graphic is `1024 × 500`; export a `1200 × 600` version |
+| **App Icon** | `512 × 512 px` PNG, **solid background (no transparency)** | Ready — `docs/images/play-store-icon-512.png` verified `512 × 512`, `hasAlpha: no` |
+| **Promotional Banner** | **`1200 × 600 px`** PNG/JPG | Ready — `docs/images/solana-dapp-store-banner-1200x600.png` (`1200 × 600`) |
 | **Screenshots** | **4 to 8 screenshots** | Ready — `docs/images/screenshots/` has 8 Pixel 7 screenshots |
 | **Public Website** | Live HTTPS URL | Ready (`https://heymaia.app` or GitHub Pages) |
 | **Privacy Policy & Terms of Service** | Publicly reachable HTTPS URLs | **Action needed** — ensure both Privacy Policy and Terms of Service URLs are live |
@@ -119,10 +119,10 @@ Solana dApp Store **strictly prohibits reusing your Google Play signing or uploa
 
 ## 6. Pre-Submission Checklist
 
-- [ ] Add `playStore` / `solana` flavors to `app/build.gradle.kts` with `noCompress += listOf("task", "tflite")`
+- [x] Add `playStore` / `solana` flavors to `app/build.gradle.kts` with `noCompress += listOf("task", "tflite")`
 - [ ] Generate and securely back up `maia-solana-dapp-store.jks`
 - [ ] Build `app-solana-release.apk` and verify `assets/models/gemma3-1b-it-int4.task` + `universal_sentence_encoder.tflite` are present and uncompressed
 - [ ] Sideload `app-solana-release.apk` onto Pixel 7 (`adb install`) and verify offline chat, biometric lock, and memory work cleanly with zero Play Services dependency
-- [ ] Export a `1200 × 600` promotional banner and confirm `512 × 512` icon has a solid background
+- [x] Export a `1200 × 600` promotional banner (`docs/images/solana-dapp-store-banner-1200x600.png`) and confirm `512 × 512` icon has a solid background
 - [ ] Confirm live HTTPS URLs for Website, Privacy Policy, and Terms of Service
 - [ ] Complete KYC on [publish.solanamobile.com](https://publish.solanamobile.com), connect a dedicated Solana wallet (~0.05 SOL), upload APK, and submit
